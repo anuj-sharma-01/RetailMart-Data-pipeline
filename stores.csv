@@ -1,0 +1,11 @@
+store_id,store_name,city,region
+S001,RetailMart Connaught Place,Delhi,North
+S002,RetailMart Bandra,Mumbai,West
+S003,RetailMart Koramangala,Bangalore,South
+S004,RetailMart Salt Lake,Kolkata,East
+S005,RetailMart Anna Nagar,Chennai,South
+S006,RetailMart Hinjewadi,Pune,West
+S007,RetailMart Malviya Nagar,Jaipur,North
+S008,RetailMart Gomti Nagar,Lucknow,North
+S009,RetailMart Banjara Hills,Hyderabad,South
+S010,RetailMart Sector 17,Chandigarh,North

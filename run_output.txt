@@ -1,0 +1,162 @@
+
+======================================================================
+TASK 1: DATA INGESTION
+======================================================================
+
+--- sales_data ---
+Shape: (39, 6)
+   sale_id store_id product_id  quantity   sale_date  amount
+0        1     S001       P001       2.0  2025-06-01  1300.0
+1        2     S001       P002       3.0  2025-06-01   540.0
+2        3     S002       P003       5.0  2025-06-01   140.0
+3        4     S002       P004       NaN  2025-06-01    95.0
+4        5     S003       P005      10.0  2025-06-02   400.0
+
+--- products ---
+Shape: (12, 4)
+  product_id        product_name       category  price
+0       P001    Basmati Rice 5kg        Grocery    650
+1       P002    Sunflower Oil 1L        Grocery    180
+2       P003       Tata Salt 1kg        Grocery     28
+3       P004  Colgate Toothpaste  Personal Care     95
+4       P005            Lux Soap  Personal Care     40
+
+--- stores ---
+Shape: (10, 4)
+  store_id                  store_name       city region
+0     S001  RetailMart Connaught Place      Delhi  North
+1     S002           RetailMart Bandra     Mumbai   West
+2     S003      RetailMart Koramangala  Bangalore  South
+3     S004        RetailMart Salt Lake    Kolkata   East
+4     S005       RetailMart Anna Nagar    Chennai  South
+
+--- Missing Value Summary ---
+
+sales_data:
+quantity    3
+amount      3
+dtype: int64
+
+products:
+No missing values
+
+stores:
+No missing values
+
+======================================================================
+TASK 2: DATA CLEANING
+======================================================================
+
+Duplicate rows found and removed: 2
+Rows dropped due to missing 'amount': 3
+Cleaned DataFrame shape: (34, 6)
+2026-06-28 11:34:53 [INFO] Data types after cleaning:
+sale_id                int64
+store_id                 str
+product_id               str
+quantity               int64
+sale_date     datetime64[us]
+amount               float64
+dtype: object
+
+======================================================================
+TASK 2 (EXTRA): DATA QUALITY VALIDATION
+======================================================================
+2026-06-28 11:34:53 [WARNING] 1 sale(s) reference a store_id that does not exist in stores.csv:
+ sale_id store_id
+      35     S099
+2026-06-28 11:34:53 [WARNING] 1 sale(s) reference a product_id that does not exist in products.csv:
+ sale_id product_id
+      36       P099
+2026-06-28 11:34:53 [WARNING] 1 sale(s) have a negative quantity, which is not physically valid:
+ sale_id  quantity
+      37        -2
+
+Total distinct rows flagged for data quality review: 3
+
+======================================================================
+TASK 3: DATA TRANSFORMATION
+======================================================================
+
+--- Final Merged DataFrame ---
+Shape: (31, 12)
+   sale_id store_id product_id  ...                  store_name       city  region
+0        1     S001       P001  ...  RetailMart Connaught Place      Delhi   North
+1        2     S001       P002  ...  RetailMart Connaught Place      Delhi   North
+2        3     S002       P003  ...           RetailMart Bandra     Mumbai    West
+3        4     S002       P004  ...           RetailMart Bandra     Mumbai    West
+4        5     S003       P005  ...      RetailMart Koramangala  Bangalore   South
+5        6     S003       P006  ...      RetailMart Koramangala  Bangalore   South
+6        8     S004       P008  ...        RetailMart Salt Lake    Kolkata    East
+7        9     S005       P009  ...       RetailMart Anna Nagar    Chennai   South
+8       10     S005       P010  ...       RetailMart Anna Nagar    Chennai   South
+9       11     S006       P011  ...        RetailMart Hinjewadi       Pune    West
+
+[10 rows x 12 columns]
+
+Total Revenue Stats -> Mean: 467.26, Max: 1950.00, Min: 0.00
+
+--- Revenue by City (Descending) ---
+         city  total_revenue
+0       Delhi           2620
+1     Chennai           2320
+2  Chandigarh           2140
+3      Jaipur           1570
+4   Bangalore           1545
+5      Mumbai           1265
+6     Kolkata           1095
+7   Hyderabad            910
+8     Lucknow            660
+9        Pune            360
+
+======================================================================
+TASK 4: DATA LOADING (SQL)
+======================================================================
+
+Loaded 31 rows into 'retail_sales' table at /home/claude/retail_pipeline_v2/retailmart.db
+
+--- Top 3 Best-Selling Products (by quantity) ---
+         product_name  total_quantity_sold
+0       Tata Salt 1kg                   35
+1    Parle-G Biscuits                   33
+2  Britannia Biscuits                   25
+
+======================================================================
+TASK 5: REPORTING & INSIGHTS
+======================================================================
+
+--- Total Revenue per Store per Day ---
+                    store_name            sale_date  total_revenue
+0            RetailMart Bandra  2025-06-01 00:00:00            140
+1   RetailMart Connaught Place  2025-06-01 00:00:00           1840
+2       RetailMart Koramangala  2025-06-02 00:00:00            820
+3         RetailMart Salt Lake  2025-06-02 00:00:00            275
+4        RetailMart Anna Nagar  2025-06-03 00:00:00            370
+5         RetailMart Hinjewadi  2025-06-03 00:00:00            360
+6       RetailMart Gomti Nagar  2025-06-04 00:00:00            280
+7     RetailMart Malviya Nagar  2025-06-04 00:00:00           1010
+8     RetailMart Banjara Hills  2025-06-05 00:00:00            910
+9         RetailMart Sector 17  2025-06-05 00:00:00           1090
+10           RetailMart Bandra  2025-06-06 00:00:00            300
+11  RetailMart Connaught Place  2025-06-06 00:00:00            420
+12      RetailMart Koramangala  2025-06-06 00:00:00            480
+13        RetailMart Salt Lake  2025-06-06 00:00:00            620
+14       RetailMart Anna Nagar  2025-06-07 00:00:00           1950
+15      RetailMart Gomti Nagar  2025-06-07 00:00:00            380
+16        RetailMart Hinjewadi  2025-06-07 00:00:00              0
+17    RetailMart Malviya Nagar  2025-06-07 00:00:00            560
+18           RetailMart Bandra  2025-06-08 00:00:00            825
+19  RetailMart Connaught Place  2025-06-08 00:00:00            360
+20        RetailMart Sector 17  2025-06-08 00:00:00           1050
+21      RetailMart Koramangala  2025-06-09 00:00:00            245
+22        RetailMart Salt Lake  2025-06-09 00:00:00            200
+
+--- SUMMARY REPORT ---
+Total Transactions : 31
+Total Revenue      : Rs. 14,485.00
+Top Selling City   : Delhi
+Top Selling Product: Tata Salt 1kg
+
+======================================================================
+PIPELINE COMPLETED SUCCESSFULLY
+======================================================================
